@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Add Employee{% endblock %}
+{% block content %}
+<h2>➕ Add Employee</h2>
+<form method="POST">
+  <label>Name:</label><br>
+  <input type="text" name="name" required><br>
+  <label>Role:</label><br>
+  <input type="text" name="role" required><br>
+  <label>Phone:</label><br>
+  <input type="text" name="phone"><br>
+  <label>Email:</label><br>
+  <input type="email" name="email"><br>
+  <label>Password:</label><br>
+  <input type="text" name="password" required><br><br>
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

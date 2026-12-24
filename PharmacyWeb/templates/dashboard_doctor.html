@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  .dashboard-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .card-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+
+  .card h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.8em;
+  }
+
+  .card p {
+    margin: 0;
+    color: #666;
+  }
+
+  .light-blue { background: #e3f2fd; }
+  .light-green { background: #e8f5e9; }
+  .light-yellow { background: #fff3e0; }
+  .light-pink { background: #fce4ec; }
+</style>
+
+<div class="dashboard-container">
+  <h2>👨‍⚕️ Welcome, {{ doctor.NAME }}</h2>
+
+  <div class="card-container">
+    <div class="card light-blue">
+      <h3>{{ stats.total_appointments }}</h3>
+      <p>Total Patients Seen</p>
+    </div>
+    <div class="card light-green">
+      <h3>{{ stats.total_prescriptions }}</h3>
+      <p>Prescriptions Issued</p>
+    </div>
+    <div class="card light-yellow">
+      <h3>{{ doctor.AVAILABLE_FROM or 'N/A' }} - {{ doctor.AVAILABLE_TO or 'N/A' }}</h3>
+      <p>Available Time</p>
+    </div>
+    <div class="card light-pink">
+      <h3>{{ doctor.MAX_PATIENTS_PER_DAY or 'N/A' }}</h3>
+      <p>Max Patients/Day</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

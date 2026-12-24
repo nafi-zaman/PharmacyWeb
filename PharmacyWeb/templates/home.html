@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaCare - Online Pharmacy & Healthcare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .flash-message {
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            color: white;
+            position: relative;
+            min-width: 300px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            animation: slideIn 0.5s forwards;
+        }
+
+        .flash-success {
+            background: #28a745;
+        }
+
+        .flash-danger {
+            background: #dc3545;
+        }
+
+        .flash-info {
+            background: #17a2b8;
+        }
+
+        .flash-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .close-flash {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Header Styles - UPDATED SEARCH BAR SECTION */
+        .main-header {
+            background-color: #0a8dff;
+            padding: 12px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: nowrap;
+        }
+
+        .logo {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            flex-shrink: 1;
+            min-width: 150px;
+        }
+
+        .logo img {
+            height: 40px;
+            margin-right: 10px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            max-width: 600px;
+        }
+
+        .search-form {
+            display: flex;
+            width: 100%;
+        }
+
+        .search-form input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 5px 0 0 5px;
+            font-size: 16px;
+            outline: none;
+            min-width: 300px;
+        }
+
+        .search-form button {
+            background: #0056b3;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+            white-space: nowrap;
+        }
+
+        .search-form button:hover {
+            background: #003d7a;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-outline {
+            border: 1px solid white;
+            color: white;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .btn-primary {
+            background: white;
+            color: #0a8dff;
+        }
+
+        .btn-primary:hover {
+            background: #f0f0f0;
+        }
+
+        .cart-btn {
+            color: white;
+            font-size: 20px;
+            position: relative;
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hamburger-menu {
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            display: none;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, #e3f2fd, #f5fbff);
+            padding: 60px 0;
+        }
+
+        .hero-content {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+        }
+
+        .hero-text {
+            flex: 1;
+        }
+
+        .hero-image {
+            flex: 1;
+            text-align: center;
+        }
+
+        .hero-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .hero-section h1 {
+            font-size: 42px;
+            color: #0a2c47;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .hero-section p {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .trust-badges {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .badge-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 50px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            font-size: 14px;
+        }
+
+        .badge-item i {
+            color: #0a8dff;
+        }
+
+        /* Quick Actions */
+        .quick-actions-section {
+            padding: 60px 0;
+            background: white;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-header h2 {
+            font-size: 32px;
+            color: #0a2c47;
+            margin-bottom: 10px;
+        }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .action-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-icon {
+            width: 70px;
+            height: 70px;
+            background: #e3f2fd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: #0a8dff;
+            font-size: 28px;
+        }
+
+        .action-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #0a2c47;
+        }
+
+        .action-card p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        /* Categories Section */
+        .categories-section {
+            padding: 60px 0;
+            background: #f9fbfe;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .category-card {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 180px;
+            text-decoration: none;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .category-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .category-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .category-card h3 {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 141, 255, 0.9);
+            color: white;
+            padding: 15px;
+            margin: 0;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        /* Product Suggestions */
+        .suggestions {
+            margin-top: 40px;
+            padding: 40px 0;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            text-align: center;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .product-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #0a2c47;
+        }
+
+        .product-card .price {
+            color: #0a8dff;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .product-card button {
+            background: #0a8dff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .product-card button:hover {
+            background: #0077d9;
+        }
+
+        /* Footer */
+        .main-footer {
+            background: #0a2c47;
+            color: white;
+            padding: 60px 0 20px;
+            margin-top: 60px;
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h3 {
+            color: #0a8dff;
+            margin-bottom: 20px;
+            font-size: 18px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 40px;
+            height: 2px;
+            background-color: #0a8dff;
+        }
+
+        .footer-section p {
+            color: #bdc3c7;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-section ul li a {
+            color: #bdc3c7;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .footer-section ul li a:hover {
+            color: #0a8dff;
+        }
+
+        .contact-info li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+            font-size: 14px;
+        }
+
+        .contact-info i {
+            color: #0a8dff;
+        }
+
+        .app-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .app-btn img {
+            height: 40px;
+            border-radius: 5px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #1a3a5a;
+            color: #bdc3c7;
+            font-size: 14px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .hero-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hero-text {
+                margin-bottom: 30px;
+            }
+
+            .trust-badges {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-wrap: wrap;
+            }
+
+            .search-box {
+                order: 3;
+                width: 100%;
+                margin-top: 15px;
+            }
+
+            .logo {
+                order: 1;
+            }
+
+            .auth-buttons {
+                order: 2;
+                display: none;
+            }
+
+            .cart-btn {
+                order: 4;
+            }
+
+            .hamburger-menu {
+                display: block;
+                order: 5;
+            }
+
+            .hero-section h1 {
+                font-size: 32px;
+            }
+
+            .section-header h2 {
+                font-size: 28px;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .quick-actions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .footer-container {
+                grid-template-columns: 1fr;
+            }
+
+            .app-buttons {
+                flex-direction: column;
+            }
+
+            .app-buttons img {
+                width: 120px;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Flash Messages -->
+<div class="flash-messages">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash-message flash-{{ category }}">
+        {{ message }}
+        <span class="close-flash" onclick="this.parentElement.remove()">&times;</span>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+</div>
+
+<!-- Header -->
+<header class="main-header">
+    <div class="container">
+        <div class="header-container">
+            <div class="logo">
+                <img src="/static/images/logo.png" alt="PharmaCare Logo">
+                PharmaCare
+            </div>
+
+            <div class="search-box">
+                <form action="{{ url_for('search') }}" method="GET" class="search-form">
+                    <input type="text" name="q" placeholder="Search medicines, healthcare products...">
+                    <button type="submit"><i class="fas fa-search"></i> Search</button>
+                </form>
+            </div>
+
+            <div class="auth-buttons">
+                <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary">Register</a>
+            </div>
+
+            <a href="{{ url_for('view_cart') }}" class="cart-btn">
+                <i class="fas fa-shopping-cart"></i>
+
+            </a>
+
+            <div class="hamburger-menu" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Your Health, Our Priority</h1>
+                <p>Get medicines delivered to your doorstep within 24 hours</p>
+
+                <div class="trust-badges">
+                    <div class="badge-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>100% Genuine Medicines</span>
+                    </div>
+                    <div class="badge-item">
+                        <i class="fas fa-truck"></i>
+                        <span>Free Delivery</span>
+                    </div>
+                    <div class="badge-item">
+                        <i class="fas fa-headset"></i>
+                        <span>24/7 Support</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="/static/images/hero-banner.webp" alt="Healthcare Professional">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Actions -->
+<section class="quick-actions-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>How can we help you today?</h2>
+        </div>
+
+        <div class="quick-actions-grid">
+            <a href="{{ url_for('public_medicines') }}" class="action-card">
+                <div class="card-icon">
+                    <i class="fas fa-pills"></i>
+                </div>
+                <h3>Order Medicines</h3>
+                <p>Browse 5000+ medicines with prescription support</p>
+            </a>
+
+            <a href="{{ url_for('public_doctors') }}" class="action-card">
+                <div class="card-icon">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <h3>Consult Doctors</h3>
+                <p>Book appointments with certified specialists</p>
+            </a>
+
+            <a href="{{ url_for('public_supplements') }}" class="action-card">
+                <div class="card-icon">
+                    <i class="fas fa-capsules"></i>
+                </div>
+                <h3>Health Supplements</h3>
+                <p>Vitamins, minerals and wellness products</p>
+            </a>
+
+            <a href="{{ url_for('upload_prescription') }}" class="action-card">
+                <div class="card-icon">
+                    <i class="fas fa-prescription"></i>
+                </div>
+                <h3>Upload Prescription</h3>
+                <p>Get your medicines without typing</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="categories-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Shop by Categories</h2>
+        </div>
+
+        <div class="categories-grid">
+            <a href="{{ url_for('public_medicines', category='Diabetes') }}" class="category-card">
+                <img src="/static/images/categories/diabetes.jpeg" alt="Diabetes Care">
+                <h3>Diabetes Care</h3>
+            </a>
+
+            <a href="{{ url_for('public_medicines', category='Cardiac') }}" class="category-card">
+                <img src="/static/images/categories/heart.webp" alt="Heart Care">
+                <h3>Heart Care</h3>
+            </a>
+
+            <a href="{{ url_for('public_medicines', category='Pain Relief') }}" class="category-card">
+                <img src="/static/images/categories/pain.webp" alt="Pain Relief">
+                <h3>Pain Relief</h3>
+            </a>
+
+            <a href="{{ url_for('public_supplements') }}" class="category-card">
+                <img src="/static/images/categories/vitamins.webp" alt="Vitamins">
+                <h3>Vitamins</h3>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Product Suggestions -->
+<section class="suggestions">
+    <div class="container">
+        <div class="section-header">
+            <h2>Recommended For You</h2>
+        </div>
+
+        <div class="product-grid">
+            {% for product in recommended_products %}
+            <div class="product-card">
+                <img src="/static/images/products/{{ product.NAME|replace(' ', '-')|lower }}.jpeg" alt="{{ product.NAME }}">
+                <h3>{{ product.NAME }}</h3>
+                <p class="price">${{ "%.2f"|format(product.PRICE) }}</p>
+                <button onclick="window.location.href='{{ url_for('add_to_cart', product_id=product.MEDICINE_ID) }}'">Add to Cart</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="main-footer">
+    <div class="container">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>About PharmaCare</h3>
+                <p>Your trusted online pharmacy delivering genuine medicines and healthcare products since 2015.</p>
+                <ul class="contact-info">
+                    <li><i class="fas fa-map-marker-alt"></i> BanglaMotor, Joynal Road</li>
+                    <li><i class="fas fa-phone"></i> 019876844466</li>
+                    <li><i class="fas fa-envelope"></i> support@pharmacare.com</li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="{{ url_for('public_medicines') }}">Medicines</a></li>
+                    <li><a href="{{ url_for('public_supplements') }}">Supplements</a></li>
+                    <li><a href="{{ url_for('public_doctors') }}">Doctors</a></li>
+                    <li><a href="#">Health Blog</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3>Customer Service</h3>
+                <ul>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms & Conditions</a></li>
+                    <li><a href="#">Shipping Policy</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3>Download App</h3>
+                <p>Get medicines faster with our mobile app</p>
+                <div class="app-buttons">
+                    <a href="#"><img src="/static/images/google-play.webp" alt="Google Play"></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2023 PharmaCare. All Rights Reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Mobile Menu Toggle
+    function toggleMobileMenu() {
+        const menu = document.querySelector('.mobile-menu');
+        menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // Update cart count on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        updateCartCount();
+    });
+
+    function updateCartCount() {
+        fetch('/get_cart_count')
+            .then(response => response.json())
+            .then(data => {
+                const countElement = document.querySelector('.cart-count');
+                if (countElement) {
+                    countElement.textContent = data.count;
+                }
+            })
+            .catch(error => console.error('Error updating cart count:', error));
+    }
+</script>
+</body>
+</html>

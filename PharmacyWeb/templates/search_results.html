@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>Search Results for "{{ search_query }}"</h2>
+
+    {% if results or doctors %}
+    {% if results %}
+    <h3>Medicines & Products</h3>
+    <div class="product-grid">
+        {% for item in results %}
+        <div class="product-card">
+            <h3>{{ item.NAME }}</h3>
+            <p>Manufacturer: {{ item.MANUFACTURER }}</p>
+            <p>Category: {{ item.CATEGORY }}</p>
+            <p class="price">${{ "%.2f"|format(item.PRICE) }}</p>
+            <p>Stock: {{ item.STOCK }}</p>
+            <a href="{{ url_for('add_to_cart', product_id=item.MEDICINE_ID) }}" class="btn">Add to Cart</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if doctors %}
+    <h3>Doctors</h3>
+    <div class="doctor-grid">
+        {% for doctor in doctors %}
+        <div class="doctor-card">
+            <h3>Dr. {{ doctor.NAME }}</h3>
+            <p>Specialty: {{ doctor.SPECIALTY }}</p>
+            <a href="{{ url_for('public_doctors') }}" class="btn">View Profile</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% else %}
+    <p>No results found for your search.</p>
+    {% endif %}
+</div>
+{% endblock %}

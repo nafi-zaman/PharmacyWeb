@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Doctor Availability{% endblock %}
+
+{% block content %}
+<div class="doctor-content">
+    <h2>🕒 Set Your Availability</h2>
+    <form method="post" class="form-box">
+        <label>Available From:</label>
+        <input type="time" name="start_time" value="{{ doctor.AVAILABLE_FROM or '' }}" required>
+
+        <label>Available To:</label>
+        <input type="time" name="end_time" value="{{ doctor.AVAILABLE_TO or '' }}" required>
+
+        <label>Max Patients per Day:</label>
+        <input type="number" name="max_patients" value="{{ doctor.MAX_PATIENTS_PER_DAY or 10 }}" required>
+
+        <button type="submit">Update Availability</button>
+    </form>
+</div>
+{% endblock %}

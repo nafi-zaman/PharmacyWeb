@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Prescribe Medicine{% endblock %}
+
+{% block content %}
+<div class="doctor-content">
+  <h2>📝 Prescribe Medicine</h2>
+
+  <form method="POST" class="form-box">
+    <label>Select Patient:</label>
+    <select name="customer_id" required>
+      <option value="">-- Select a Patient --</option>
+      {% for app in appointments %}
+      <option value="{{ app.CUSTOMER_ID }}">{{ app.CUSTOMER_NAME }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Select Medicine:</label>
+    <select name="medicine_id" required>
+      <option value="">-- Select a Medicine --</option>
+      {% for med in medicines %}
+      <option value="{{ med.MEDICINE_ID }}">{{ med.NAME }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" name="quantity" min="1" required>
+
+    <label>Notes:</label>
+    <textarea name="notes" rows="3" placeholder="Enter any notes here..."></textarea>
+
+    <button type="submit">💊 Submit Prescription</button>
+  </form>
+</div>
+{% endblock %}

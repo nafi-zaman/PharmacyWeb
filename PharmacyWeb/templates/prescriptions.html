@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Prescriptions{% endblock %}
+{% block content %}
+<style>
+  .prescriptions-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .prescriptions-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+
+  .prescriptions-table th {
+    background-color: #0051cc;
+    color: white;
+    padding: 12px 15px;
+    text-align: left;
+  }
+
+  .prescriptions-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #bbdefb;
+  }
+
+  .prescriptions-table tr:nth-child(even) {
+    background-color: #f0f8ff;
+  }
+
+  .prescriptions-table tr:hover {
+    background-color: #e3f2fd;
+  }
+
+  .btn {
+    padding: 6px 12px;
+    background: #4CAF50;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 14px;
+    display: inline-block;
+  }
+
+  .btn-process {
+    background: #03a9f4;
+  }
+
+  .na {
+    color: #999;
+    font-style: italic;
+  }
+
+  .status-pending {
+    color: #FFA500;
+    font-weight: bold;
+  }
+
+  .status-completed {
+    color: #4CAF50;
+    font-weight: bold;
+  }
+
+  .no-prescriptions {
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    padding: 20px;
+  }
+</style>
+
+<div class="prescriptions-container">
+  <h2>Prescriptions</h2>
+
+  <table class="prescriptions-table">
+    <thead>
+    <tr>
+      <th>Prescription ID</th>
+      {% if role != 'customer' %}
+      <th>Customer</th>
+      {% endif %}
+      <th>Date Issued</th>
+      <th>Doctor</th>
+      <th>Medicine</th>
+      <th>Quantity</th>
+      <th>Status</th>
+      <th>Notes</th>
+      <th>Invoice</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for p in prescriptions %}
+    <tr>
+      <td>{{ p.PRESCRIPTION_ID }}</td>
+      {% if role != 'customer' %}
+      <td>{{ p.CUSTOMER_NAME }}</td>
+      {% endif %}
+      <td>{{ p.DATE_ISSUED.strftime('%Y-%m-%d') if p.DATE_ISSUED else 'N/A' }}</td>
+      <td> {{ p.DOCTOR_NAME }}</td>
+      <td>{{ p.MEDICINE_NAME }}</td>
+      <td>{{ p.QUANTITY }}</td>
+      <td>
+        {% if p.STATUS == 'FULFILLED' or p.SALE_ID %}
+        <span class="status-completed">Fulfilled</span>
+        {% else %}
+        <span class="status-pending">Pending</span>
+        {% endif %}
+      </td>
+      <td>{{ p.NOTES or 'No notes' }}</td>
+      <td>
+        {% if p.STATUS == 'FULFILLED' or p.SALE_ID %}
+        <a href="{{ url_for('invoice', sale_id=p.SALE_ID) }}" class="btn">View Invoice</a>
+        {% elif role == 'employee' %}
+        <a href="{{ url_for('sales') }}?prescription_id={{ p.PRESCRIPTION_ID }}&customer_id={{ p.CUSTOMER_ID }}&medicine_id={{ p.MEDICINE_ID }}&quantity={{ p.QUANTITY }}"
+           class="btn btn-process">
+          Process
+        </a>
+        {% else %}
+        <span class="na">Pending</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="{% if role != 'customer' %}9{% else %}8{% endif %}" class="no-prescriptions">
+        No prescriptions found
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

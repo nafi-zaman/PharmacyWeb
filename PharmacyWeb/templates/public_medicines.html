@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container medicine-category">
+    <h2>{{ category or 'Medicines' }}</h2>
+
+    {% if medicines %}
+    <div class="medicine-list">
+        {% for med in medicines %}
+        <div class="medicine-card">
+            <div class="medicine-header">
+                <h3>{{ med.NAME }}</h3>
+                <span class="medicine-price">${{ "%.2f"|format(med.PRICE) }}</span>
+            </div>
+
+            <div class="medicine-details">
+                <div class="detail-row">
+                    <span class="detail-label">Manufacturer:</span>
+                    <span class="detail-value">{{ med.MANUFACTURER }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Brand:</span>
+                    <span class="detail-value">{{ med.BRAND or 'N/A' }}</span>
+                </div>
+                <!-- Removed Stock and Expiry Date rows -->
+            </div>
+
+            <div class="medicine-actions">
+                <a href="{{ url_for('add_to_cart', product_id=med.MEDICINE_ID) }}" class="btn-buy">
+                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-items">
+        <i class="fas fa-pills"></i>
+        <p>No items found in this category</p>
+    </div>
+    {% endif %}
+
+    <a href="{{ url_for('home') }}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Back to Home
+    </a>
+</div>
+
+<style>
+    .medicine-category {
+        max-width: 800px;
+        padding: 30px 20px;
+    }
+
+    .medicine-list {
+        margin: 30px 0;
+    }
+
+    .medicine-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        border-left: 4px solid #0a8dff;
+    }
+
+    .medicine-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .medicine-header h3 {
+        color: #0a2c47;
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .medicine-price {
+        font-weight: bold;
+        color: #0a8dff;
+        font-size: 18px;
+    }
+
+    .medicine-details {
+        margin-bottom: 15px;
+    }
+
+    .detail-row {
+        display: flex;
+        margin-bottom: 8px;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: #555;
+        min-width: 120px;
+    }
+
+    .detail-value {
+        color: #333;
+    }
+
+    .btn-buy {
+        display: inline-block;
+        background: #0a8dff;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        text-decoration: none;
+        transition: background 0.3s;
+    }
+
+    .btn-buy:hover {
+        background: #0077d9;
+    }
+
+    .btn-buy i {
+        margin-right: 5px;
+    }
+
+    .no-items {
+        text-align: center;
+        padding: 40px 0;
+        color: #666;
+    }
+
+    .no-items i {
+        font-size: 40px;
+        margin-bottom: 15px;
+        color: #ddd;
+    }
+
+    .btn-back {
+        display: inline-block;
+        color: #0a8dff;
+        text-decoration: none;
+        margin-top: 20px;
+    }
+
+    .btn-back i {
+        margin-right: 5px;
+    }
+</style>
+{% endblock %}

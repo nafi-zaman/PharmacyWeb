@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Manage Doctors{% endblock %}
+{% block content %}
+<style>
+  .doctors-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .add-doctor-form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+
+  .add-doctor-form input {
+    padding: 10px 15px;
+    border: 1px solid #bbdefb;
+    border-radius: 4px;
+  }
+
+  .add-doctor-form button {
+    grid-column: span 3;
+    background-color: #009688;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .doctors-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+
+  .doctors-table th {
+    background-color: #0051cc;
+    color: white;
+    padding: 12px 15px;
+    text-align: left;
+  }
+
+  .doctors-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #bbdefb;
+  }
+
+  .doctors-table tr:nth-child(even) {
+    background-color: #f0f8ff;
+  }
+
+  .doctors-table tr:hover {
+    background-color: #e3f2fd;
+  }
+
+  .action-links {
+    display: flex;
+    gap: 10px;
+  }
+
+  .action-links form {
+    margin: 0;
+  }
+
+  .action-links button {
+    background: none;
+    border: none;
+    color: #dc3545;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .divider {
+    border-top: 1px solid #bbdefb;
+    margin: 25px 0;
+  }
+
+  .alert {
+    padding: 10px 15px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+  }
+
+  .alert-success {
+    background-color: #d4edda;
+    color: #155724;
+  }
+
+  .alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+  }
+</style>
+
+<div class="doctors-container">
+  <h2>👨‍⚕️ Manage Doctors</h2>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  {% for category, message in messages %}
+  <div class="alert alert-{{ category }}">
+    {{ message }}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('doctors') }}" class="add-doctor-form">
+    <input type="text" name="name" placeholder="Doctor Name" required>
+    <input type="text" name="specialty" placeholder="Specialty" required>
+    <input type="text" name="phone" placeholder="Phone" required>
+    <button type="submit">➕ Add Doctor</button>
+  </form>
+
+  <div class="divider"></div>
+
+  {% if doctors %}
+  <table class="doctors-table">
+    <thead>
+    <tr>
+      <th>Name</th>
+      <th>Specialty</th>
+      <th>Phone</th>
+      <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for doc in doctors %}
+    <tr>
+      <td>{{ doc.NAME }}</td>
+      <td>{{ doc.SPECIALTY }}</td>
+      <td>{{ doc.PHONE }}</td>
+      <td class="action-links">
+        <form action="{{ url_for('delete_doctor', doctor_id=doc.DOCTOR_ID) }}" method="POST">
+          <button type="submit" onclick="return confirm('Are you sure you want to delete Dr. {{ doc.NAME }}?')">
+            🗑️ Delete
+          </button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No doctors found in the system.</p>
+  {% endif %}
+</div>
+{% endblock %}

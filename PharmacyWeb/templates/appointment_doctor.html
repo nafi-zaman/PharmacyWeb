@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+<style>
+  .doctor-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .doctor-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+
+  .doctor-table th {
+    background-color: #0051cc;
+    color: white;
+    padding: 12px 15px;
+    text-align: left;
+  }
+
+  .doctor-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #bbdefb;
+  }
+
+  .doctor-table tr:nth-child(even) {
+    background-color: #f0f8ff;
+  }
+
+  .doctor-table tr:hover {
+    background-color: #e3f2fd;
+  }
+
+  .no-appointments {
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    padding: 20px;
+  }
+</style>
+
+<div class="doctor-container">
+  <h2>📅 Approved Appointments</h2>
+
+  {% if appointments %}
+  <table class="doctor-table">
+    <thead>
+    <tr>
+      <th>Customer</th>
+      <th>Date</th>
+      <th>Notes</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for app in appointments %}
+    <tr>
+      <td>{{ app.CUSTOMER_NAME }}</td>
+      <td>{{ app.APPOINTMENT_DATE.strftime('%Y-%m-%d') }}</td>
+      <td>{{ app.NOTES or 'N/A' }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="no-appointments">No approved appointments found.</p>
+  {% endif %}
+</div>
+{% endblock %}

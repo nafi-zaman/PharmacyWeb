@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+<style>
+    .appointments-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .appointments-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .appointments-table th {
+      background-color: #0051cc;
+      color: white;
+      padding: 12px 15px;
+      text-align: left;
+    }
+
+    .appointments-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #bbdefb;
+    }
+
+    .appointments-table tr:nth-child(even) {
+      background-color: #f0f8ff;
+    }
+
+    .appointments-table tr:hover {
+      background-color: #e3f2fd;
+    }
+
+    .status-pending {
+      color: orange;
+      font-weight: bold;
+    }
+
+    .status-approved {
+      color: green;
+      font-weight: bold;
+    }
+
+    .status-rejected {
+      color: red;
+      font-weight: bold;
+    }
+
+    .rejection-reason {
+      display: block;
+      font-size: 0.9em;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    .no-appointments {
+      text-align: center;
+      color: #666;
+      font-style: italic;
+      padding: 20px;
+    }
+
+    .not-set {
+      font-style: italic;
+      color: #999;
+    }
+</style>
+
+<div class="appointments-container">
+    <h2>📋 My Appointments</h2>
+
+    {% if appointments %}
+    <table class="appointments-table">
+        <thead>
+        <tr>
+            <th>Doctor</th>
+            <th>Notes</th>
+            <th>Status</th>
+            <th>Request Date</th>
+            <th>Appointment Date</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for a in appointments %}
+        <tr>
+            <td>{{ a.DOCTOR_NAME }}</td>
+            <td>{{ a.NOTES }}</td>
+            <td>
+                {% if a.STATUS == 'Pending' %}
+                <span class="status-pending">Pending</span>
+                {% elif a.STATUS == 'Approved' %}
+                <span class="status-approved">Approved</span>
+                {% elif a.STATUS == 'Rejected' %}
+                <span class="status-rejected">Rejected</span>
+                {% if a.REJECTION_REASON %}
+                <span class="rejection-reason">Reason: {{ a.REJECTION_REASON }}</span>
+                {% endif %}
+                {% endif %}
+            </td>
+            <td>{{ a.REQUEST_DATE.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+                {% if a.APPOINTMENT_DATE %}
+                {{ a.APPOINTMENT_DATE.strftime('%Y-%m-%d') }}
+                {% else %}
+                <span class="not-set">Not Set</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="no-appointments">No appointment requests found.</p>
+    {% endif %}
+</div>
+{% endblock %}

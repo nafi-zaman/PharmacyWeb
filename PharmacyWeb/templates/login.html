@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<style>
+    .auth-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 70vh;
+      padding: 20px;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 400px;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .auth-box h2 {
+      text-align: center;
+      color: #0051cc;
+      margin-bottom: 25px;
+    }
+
+    .form-box {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .form-box select,
+    .form-box input {
+      padding: 12px 15px;
+      border: 1px solid #bbdefb;
+      border-radius: 4px;
+      font-size: 16px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .form-box button {
+      background-color: #0051cc;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .auth-links {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .auth-links a {
+      color: #0051cc;
+      text-decoration: none;
+    }
+
+    .auth-links a:hover {
+      text-decoration: underline;
+    }
+
+    .back-button {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+      color: #0051cc;
+      text-decoration: none;
+    }
+</style>
+
+<div class="auth-container">
+    <div class="auth-box">
+        <h2>🔐 Login</h2>
+        <form method="POST" class="form-box" id="loginForm">
+            <select name="role" id="role" required>
+                <option value="">Select Role</option>
+                <option value="admin">Admin</option>
+                <option value="employee">Employee</option>
+                <option value="customer">Customer</option>
+                <option value="doctor">Doctor</option>
+            </select>
+
+            <input type="text" name="username" id="username" placeholder="Username" required disabled>
+            <input type="password" name="password" id="password" placeholder="Password" required disabled>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="auth-links">
+            <p>Don't have an account? <a href="{{ url_for('register') }}">Register here</a>.</p>
+            <a href="{{ url_for('home') }}" class="back-button">← Back to Home</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const roleSelect = document.getElementById('role');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+
+        roleSelect.addEventListener('change', function() {
+            if (roleSelect.value) {
+                usernameInput.disabled = false;
+                usernameInput.focus();
+            } else {
+                usernameInput.disabled = true;
+                passwordInput.disabled = true;
+            }
+        });
+
+        usernameInput.addEventListener('input', function() {
+            if (usernameInput.value.trim()) {
+                passwordInput.disabled = false;
+            } else {
+                passwordInput.disabled = true;
+            }
+        });
+    });
+</script>
+{% endblock %}

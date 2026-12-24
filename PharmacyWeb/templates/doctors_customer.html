@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Available Doctors{% endblock %}
+
+{% block content %}
+<div class="doctors-container">
+  <h2><i class="fas fa-user-md"></i> Find a Doctor</h2>
+
+  <form method="GET" action="{{ url_for('customer_doctors') }}" class="search-form">
+    <input type="text"
+           name="search"
+           placeholder="Search by name or specialty..."
+           value="{{ search }}">
+    <button type="submit">
+      <i class="fas fa-search"></i> Search
+    </button>
+  </form>
+
+  {% if doctors %}
+  <div class="table-responsive">
+    <table class="doctors-table">
+      <thead>
+      <tr>
+        <th>Doctor</th>
+        <th>Specialty</th>
+        <th>Contact</th>
+        <th>Action</th>
+      </tr>
+      </thead>
+      <tbody>
+      {% for doctor in doctors %}
+      <tr>
+        <td>{{ doctor.NAME }}</td>
+        <td>{{ doctor.SPECIALTY }}</td>
+        <td>{{ doctor.PHONE }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('request_appointment') }}">
+            <input type="hidden" name="doctor_id" value="{{ doctor.DOCTOR_ID }}">
+            <div class="appointment-form">
+              <input type="text"
+                     name="notes"
+                     placeholder="Symptoms/notes..."
+                     required>
+              <button type="submit" class="btn-request">
+                <i class="fas fa-calendar-plus"></i> Request
+              </button>
+            </div>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="no-results">
+    <i class="fas fa-info-circle"></i> No doctors found matching your search.
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .doctors-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 1.5rem;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+
+  .search-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+  }
+
+  .search-form input {
+      flex: 1;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+  }
+
+  .doctors-table {
+      width: 100%;
+      border-collapse: collapse;
+  }
+
+  .doctors-table th {
+      background: #1976d2;
+      color: white;
+      padding: 1rem;
+      text-align: left;
+  }
+
+  .doctors-table td {
+      padding: 1rem;
+      border-bottom: 1px solid #eee;
+  }
+
+  .appointment-form {
+      display: flex;
+      gap: 10px;
+  }
+
+  .btn-request {
+      background: #009688;
+      color: white;
+      border: none;
+      padding: 0 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+  }
+
+  .btn-request:hover {
+      background: #00796b;
+  }
+
+  .no-results {
+      text-align: center;
+      padding: 2rem;
+      color: #666;
+      font-style: italic;
+  }
+</style>
+{% endblock %}

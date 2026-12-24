@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Manage Appointments{% endblock %}
+
+{% block content %}
+<style>
+    .appointments-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .appointments-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .appointments-table th {
+      background-color: #0051cc;
+      color: white;
+      padding: 12px 15px;
+      text-align: left;
+    }
+
+    .appointments-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #bbdefb;
+      vertical-align: top;
+    }
+
+    .appointments-table tr:nth-child(even) {
+      background-color: #f0f8ff;
+    }
+
+    .appointments-table tr:hover {
+      background-color: #e3f2fd;
+    }
+
+    .status-pending {
+      color: orange;
+      font-weight: bold;
+    }
+
+    .status-approved {
+      color: green;
+      font-weight: bold;
+    }
+
+    .status-rejected {
+      color: red;
+      font-weight: bold;
+    }
+
+    .rejection-reason {
+      display: block;
+      font-size: 0.9em;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    .action-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-form input[type="date"] {
+      padding: 6px;
+      border: 1px solid #bbdefb;
+      border-radius: 4px;
+    }
+
+    .action-form input[type="text"] {
+      padding: 6px;
+      border: 1px solid #bbdefb;
+      border-radius: 4px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .approve-btn {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .reject-btn {
+      background-color: #f44336;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .status-text {
+      font-style: italic;
+    }
+</style>
+
+<div class="appointments-container">
+    <h2>📋 Appointment Requests</h2>
+
+    <table class="appointments-table">
+        <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Doctor</th>
+            <th>Specialty</th>
+            <th>Notes</th>
+            <th>Status</th>
+            <th>Request Date</th>
+            <th>Appointment Date</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for app in appointments %}
+        <tr>
+            <td>{{ app.CUSTOMER_NAME }}</td>
+            <td>{{ app.DOCTOR_NAME }}</td>
+            <td>{{ app.DOCTOR_SPECIALTY }}</td>
+            <td>{{ app.NOTES }}</td>
+            <td>
+                {% if app.STATUS == 'Pending' %}
+                <span class="status-pending">Pending</span>
+                {% elif app.STATUS == 'Approved' %}
+                <span class="status-approved">Approved</span>
+                {% elif app.STATUS == 'Rejected' %}
+                <span class="status-rejected">Rejected</span>
+                {% if app.REJECTION_REASON %}
+                <span class="rejection-reason">{{ app.REJECTION_REASON }}</span>
+                {% endif %}
+                {% else %}
+                {{ app.STATUS }}
+                {% endif %}
+            </td>
+            <td>{{ app.REQUEST_DATE.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+                {% if app.APPOINTMENT_DATE %}
+                {{ app.APPOINTMENT_DATE.strftime('%Y-%m-%d') }}
+                {% else %}
+                N/A
+                {% endif %}
+            </td>
+            <td>
+                {% if app.STATUS == 'Pending' %}
+                <form method="POST" action="{{ url_for('handle_appointment') }}" class="action-form">
+                    <input type="hidden" name="appointment_id" value="{{ app.APPOINTMENT_ID }}">
+                    <input type="date" name="appointment_date" required>
+                    <div class="action-buttons">
+                        <button type="submit" name="action" value="approve" class="approve-btn">✅ Approve</button>
+                        <input type="text" name="rejection_reason" placeholder="Reason (if rejecting)">
+                        <button type="submit" name="action" value="reject" class="reject-btn">❌ Reject</button>
+                    </div>
+                </form>
+                {% else %}
+                <span class="status-text">{{ app.STATUS }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

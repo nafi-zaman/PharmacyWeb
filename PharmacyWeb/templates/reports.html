@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block title %}Admin Reports{% endblock %}
+{% block content %}
+<style>
+  .report-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 25px 0;
+    font-family: Arial, sans-serif;
+    border: 1px solid #0051cc;
+  }
+
+  .report-table th {
+    background-color: #0051cc;
+    color: white;
+    padding: 12px 15px;
+    text-align: left;
+    font-weight: 600;
+    border: 1px solid #003d99;
+  }
+
+  .report-table td {
+    padding: 10px 15px;
+    border: 1px solid #bbdefb;
+    vertical-align: middle;
+  }
+
+  .report-table tr:nth-child(even) {
+    background-color: #f0f8ff;
+  }
+
+  .report-table tr:hover {
+    background-color: #e3f2fd;
+  }
+
+  .report-section {
+    margin-bottom: 40px;
+  }
+
+  .report-section h3 {
+    color: #0051cc;
+    margin-bottom: 10px;
+  }
+
+  /* Strict column alignment */
+  .col-text {
+    text-align: left;
+    padding-left: 15px;
+  }
+
+  .col-number {
+    text-align: right;
+    padding-right: 15px;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* Status indicators */
+  .status-expired { color: #c62828; }
+  .status-low { color: #f57f17; }
+  .status-ok { color: #2e7d32; }
+
+  .total-row td {
+    font-weight: bold;
+    background-color: #e3f2fd !important;
+  }
+</style>
+
+<div class="report-container">
+  <h2>PharmaCare Reports</h2>
+
+  <div class="report-section">
+    <h3>Monthly Sales Report</h3>
+    <table class="report-table">
+      <thead>
+      <tr>
+        <th class="col-text">Month</th>
+        <th class="col-number">Total Sales</th>
+      </tr>
+      </thead>
+      <tbody>
+      {% for row in sales_report %}
+      <tr>
+        <td class="col-text">{{ row.month }}</td>
+        <td class="col-number">${{ "%.2f"|format(row.total_sales) }}</td>
+      </tr>
+      {% endfor %}
+      {% if sales_report %}
+      <tr class="total-row">
+        <td class="col-text">Total</td>
+        <td class="col-number">${{ "%.2f"|format(sales_report|sum(attribute='total_sales')) }}</td>
+      </tr>
+      {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="report-section">
+    <h3>Low Stock Alerts (<10 items)</h3>
+    <table class="report-table">
+      <thead>
+      <tr>
+        <th class="col-text">Medicine</th>
+        <th class="col-number">Current Stock</th>
+      </tr>
+      </thead>
+      <tbody>
+      {% for med in low_stock %}
+      <tr>
+        <td class="col-text">{{ med.NAME }}</td>
+        <td class="col-number">{{ med.STOCK }}</td>
+      </tr>
+      {% endfor %}
+      {% if not low_stock %}
+      <tr>
+        <td colspan="2" class="col-text" style="text-align: center;">
+          No low stock items
+        </td>
+      </tr>
+      {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="report-section">
+    <h3>Supplier Purchase Summary</h3>
+    <table class="report-table">
+      <thead>
+      <tr>
+        <th class="col-text">Supplier</th>
+        <th class="col-number">Total Purchased</th>
+      </tr>
+      </thead>
+      <tbody>
+      {% for p in purchases_report %}
+      <tr>
+        <td class="col-text">{{ p.supplier_name }}</td>
+        <td class="col-number">{{ p.total_purchased }}</td>
+      </tr>
+      {% endfor %}
+      {% if purchases_report %}
+      <tr class="total-row">
+        <td class="col-text">Total</td>
+        <td class="col-number">{{ purchases_report|sum(attribute='total_purchased') }}</td>
+      </tr>
+      {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

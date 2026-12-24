@@ -1,0 +1,254 @@
+<!-- Update the cart.html template -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container cart-container">
+  <h2>Your Shopping Cart</h2>
+
+  {% if items %}
+  <div class="cart-items">
+    <div class="cart-header">
+      <div class="cart-col product">Product</div>
+      <div class="cart-col price">Price</div>
+      <div class="cart-col quantity">Quantity</div>
+      <div class="cart-col subtotal">Subtotal</div>
+      <div class="cart-col action">Action</div>
+    </div>
+
+    {% for item in items %}
+    <div class="cart-item">
+      <div class="cart-col product">
+        <img src="/static/images/products/{{ item.name|replace(' ', '-')|lower }}.jpg" alt="{{ item.name }}" class="cart-product-image">
+        <span>{{ item.name }}</span>
+      </div>
+      <div class="cart-col price">${{ "%.2f"|format(item.price) }}</div>
+      <div class="cart-col quantity">
+        <form action="{{ url_for('update_cart', product_id=item.id) }}" method="POST">
+          <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.stock }}" class="quantity-input">
+          <button type="submit" class="btn-update">Update</button>
+        </form>
+      </div>
+      <div class="cart-col subtotal">${{ "%.2f"|format(item.subtotal) }}</div>
+      <div class="cart-col action">
+        <a href="{{ url_for('remove_from_cart', product_id=item.id) }}" class="btn-remove">
+          <i class="fas fa-trash"></i>
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="cart-total">
+      <div class="total-label">Total:</div>
+      <div class="total-amount">${{ "%.2f"|format(total) }}</div>
+    </div>
+  </div>
+
+  <div class="cart-actions">
+    <a href="{{ url_for('home') }}" class="btn btn-continue">
+      <i class="fas fa-arrow-left"></i> Continue Shopping
+    </a>
+    {% if session.get('user_id') %}
+    <a href="{{ url_for('checkout') }}" class="btn btn-checkout">
+      Proceed to Checkout <i class="fas fa-arrow-right"></i>
+    </a>
+    {% else %}
+    <div class="login-prompt">
+      <p>Please login to proceed to checkout</p>
+      <div class="auth-buttons">
+        <a href="{{ url_for('login') }}" class="btn btn-login">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-register">Register</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="empty-cart">
+    <i class="fas fa-shopping-cart"></i>
+    <p>Your cart is empty</p>
+    <a href="{{ url_for('home') }}" class="btn btn-shop">Start Shopping</a>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  /* Cart Styles */
+  .cart-container {
+      max-width: 1000px;
+      padding: 30px 20px;
+  }
+
+  .cart-items {
+      margin: 30px 0;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      overflow: hidden;
+  }
+
+  .cart-header {
+      display: flex;
+      background: #f5f5f5;
+      padding: 15px;
+      font-weight: bold;
+      border-bottom: 1px solid #e0e0e0;
+  }
+
+  .cart-item {
+      display: flex;
+      padding: 15px;
+      align-items: center;
+      border-bottom: 1px solid #e0e0e0;
+      transition: background 0.3s;
+  }
+
+  .cart-item:hover {
+      background: #f9f9f9;
+  }
+
+  .cart-col {
+      padding: 0 10px;
+  }
+
+  .product {
+      flex: 3;
+      display: flex;
+      align-items: center;
+  }
+
+  .price, .quantity, .subtotal {
+      flex: 1;
+      text-align: center;
+  }
+
+  .action {
+      flex: 0.5;
+      text-align: center;
+  }
+
+  .cart-product-image {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      margin-right: 15px;
+      border-radius: 4px;
+  }
+
+  .quantity-input {
+      width: 60px;
+      padding: 8px;
+      text-align: center;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+  }
+
+  .btn-update {
+      background: #0a8dff;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-left: 5px;
+      transition: background 0.3s;
+  }
+
+  .btn-update:hover {
+      background: #0077d9;
+  }
+
+  .btn-remove {
+      color: #ff6b6b;
+      font-size: 18px;
+      transition: color 0.3s;
+  }
+
+  .btn-remove:hover {
+      color: #ff4757;
+  }
+
+  .cart-total {
+      display: flex;
+      justify-content: flex-end;
+      padding: 20px;
+      background: #f9f9f9;
+      font-size: 18px;
+      font-weight: bold;
+  }
+
+  .total-label {
+      margin-right: 20px;
+  }
+
+  .total-amount {
+      min-width: 100px;
+      text-align: right;
+  }
+
+  .cart-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+  }
+
+  .btn-continue {
+      background: #f5f5f5;
+      color: #333;
+  }
+
+  .btn-checkout {
+      background: #28a745;
+      color: white;
+  }
+
+  .btn-checkout:hover {
+      background: #218838;
+  }
+
+  .login-prompt {
+      text-align: right;
+  }
+
+  .login-prompt p {
+      margin-bottom: 10px;
+      color: #666;
+  }
+
+  .auth-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+  }
+
+  .btn-login {
+      background: #0a8dff;
+      color: white;
+  }
+
+  .btn-register {
+      background: #6c757d;
+      color: white;
+  }
+
+  .empty-cart {
+      text-align: center;
+      padding: 50px 0;
+  }
+
+  .empty-cart i {
+      font-size: 60px;
+      color: #ddd;
+      margin-bottom: 20px;
+  }
+
+  .empty-cart p {
+      font-size: 18px;
+      color: #666;
+      margin-bottom: 20px;
+  }
+
+  .btn-shop {
+      background: #0a8dff;
+      color: white;
+      padding: 10px 25px;
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Edit Employee{% endblock %}
+{% block content %}
+<h2>✏️ Edit Employee</h2>
+<form method="POST">
+  <label>Name:</label><br>
+  <input type="text" name="name" value="{{ employee.NAME }}" required><br>
+  <label>Role:</label><br>
+  <input type="text" name="role" value="{{ employee.ROLE }}" required><br>
+  <label>Phone:</label><br>
+  <input type="text" name="phone" value="{{ employee.PHONE }}"><br>
+  <label>Email:</label><br>
+  <input type="email" name="email" value="{{ employee.EMAIL }}"><br>
+  <label>Password (leave blank to keep unchanged):</label><br>
+  <input type="text" name="password"><br><br>
+  <button type="submit">Update</button>
+</form>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Invoice #{{ sale.SALE_ID }}{% endblock %}
+
+{% block content %}
+<style>
+  /* Hide sidebar for invoice */
+  .sidebar {
+    display: none;
+  }
+
+  /* Make content area full width */
+  .content-area {
+    margin-left: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 20px;
+  }
+
+  .invoice {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 30px;
+    background: white;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+
+  .invoice h2 {
+    color: #0051cc;
+    margin-bottom: 20px;
+  }
+
+  .invoice table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+  }
+
+  .invoice th {
+    background-color: #0051cc;
+    color: white;
+    padding: 12px;
+    text-align: left;
+  }
+
+  .invoice td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .invoice button {
+    background-color: #009688;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+    margin-top: 20px;
+  }
+
+  .invoice button:hover {
+    background-color: #00796b;
+  }
+
+  @media print {
+    .sidebar, .back-button {
+      display: none !important;
+    }
+    .invoice {
+      box-shadow: none;
+      padding: 0;
+    }
+  }
+</style>
+
+<div class="invoice">
+  <h2>🧾 Invoice</h2>
+  <p><strong>Invoice ID:</strong> {{ sale.SALE_ID }}</p>
+  <p><strong>Date:</strong> {{ sale.SALE_DATE.strftime('%Y-%m-%d') }}</p>
+  <p><strong>Customer:</strong> {{ sale.CUSTOMER_NAME }}</p>
+  {% if sale.EMPLOYEE_NAME %}
+  <p><strong>Handled by:</strong> {{ sale.EMPLOYEE_NAME }}</p>
+  {% endif %}
+
+  <hr>
+  <table>
+    <thead>
+    <tr>
+      <th>Medicine</th>
+      <th>Qty</th>
+      <th>Unit Price</th>
+      <th>Subtotal</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.MEDICINE_NAME }}</td>
+      <td>{{ item.QUANTITY }}</td>
+      <td>${{ "%.2f"|format(item.PRICE) }}</td>
+      <td>${{ "%.2f"|format(item.QUANTITY * item.PRICE) }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Total: ${{ "%.2f"|format(sale.TOTAL_AMOUNT) }}</h3>
+  <button onclick="window.print()">🖨️ Print Invoice</button>
+</div>
+{% endblock %}

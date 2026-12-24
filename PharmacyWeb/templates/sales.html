@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Record New Sale</h2>
+
+<form method="POST" action="{{ url_for('sales') }}" id="sale-form">
+  <input type="hidden" name="prescription_id" value="{{ prescription_id or '' }}">
+
+  <div style="margin-bottom: 15px;">
+    <label for="customer-select" style="display: block; margin-bottom: 5px;">Customer:</label>
+    <select id="customer-select" name="customer_id" style="padding: 8px; width: 100%;" required>
+      <option value="">-- Select Customer --</option>
+      {% for customer in customers %}
+      <option value="{{ customer.CUSTOMER_ID }}"
+              {% if prefill_data and customer.CUSTOMER_ID == prefill_data.CUSTOMER_ID %}selected{% endif %}>
+        {{ customer.NAME }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <h3 style="margin-top: 20px;">Medicines</h3>
+  <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; margin-bottom: 15px;" id="medicine-table">
+    <thead>
+    <tr style="background-color: #f2f2f2;">
+      <th>Medicine</th>
+      <th>Available Stock</th>
+      <th>Price ($)</th>
+      <th>Quantity</th>
+      <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>
+        <select name="medicine_id" style="padding: 5px; width: 100%;" required>
+          <option value="">-- Select Medicine --</option>
+          {% for med in medicines %}
+          <option value="{{ med.MEDICINE_ID }}"
+                  data-stock="{{ med.STOCK }}"
+                  data-price="{{ med.PRICE }}"
+                  {% if prefill_data and med.MEDICINE_ID == prefill_data.MEDICINE_ID %}selected{% endif %}>
+            {{ med.NAME }} (Stock: {{ med.STOCK }})
+          </option>
+          {% endfor %}
+        </select>
+      </td>
+      <td class="stock-display" style="text-align: center;">
+        {% if prefill_data %}{{ prefill_data.STOCK }}{% else %}-{% endif %}
+      </td>
+      <td class="price-display" style="text-align: center;">
+        {% if prefill_data %}{{ "%.2f"|format(prefill_data.PRICE) }}{% else %}-{% endif %}
+      </td>
+      <td>
+        <input type="number" name="quantity" min="1"
+               value="{{ prefill_data.QUANTITY if prefill_data else 1 }}"
+               style="padding: 5px; width: 60px;" required>
+      </td>
+      <td style="text-align: center;">
+        <button type="button" onclick="removeRow(this)"
+                style="background: #f44336; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+          Remove
+        </button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+
+  <button type="button" onclick="addRow()"
+          style="background: #2196F3; color: white; border: none; padding: 8px 15px; border-radius: 3px; cursor: pointer;">
+    Add Medicine
+  </button>
+
+  <div style="margin-top: 20px;">
+    <input type="submit" value="Submit Sale"
+           style="background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 3px; cursor: pointer;">
+  </div>
+</form>
+
+<hr style="margin: 25px 0;">
+
+<h2>Recent Sales</h2>
+{% if sales %}
+<table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+  <thead>
+  <tr style="background-color: #f2f2f2;">
+    <th>Sale ID</th>
+    <th>Date</th>
+    <th>Customer</th>
+    <th>Employee</th>
+    <th>Total ($)</th>
+    <th>Invoice</th>
+  </tr>
+  </thead>
+  <tbody>
+  {% for sale in sales %}
+  <tr>
+    <td>{{ sale.SALE_ID }}</td>
+    <td>{{ sale.SALE_DATE.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td>{{ sale.CUSTOMER_NAME }}</td>
+    <td>{{ sale.EMPLOYEE_NAME }}</td>
+    <td style="text-align: right;">{{ "%.2f"|format(sale.TOTAL_AMOUNT) }}</td>
+    <td style="text-align: center;">
+      <a href="{{ url_for('invoice', sale_id=sale.SALE_ID) }}"
+         style="background: #4CAF50; color: white; padding: 3px 8px; border-radius: 3px; text-decoration: none;">
+        View
+      </a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p style="color: #777; font-style: italic; text-align: center;">No sales records found</p>
+{% endif %}
+
+<script>
+  function addRow() {
+    const table = document.querySelector('#medicine-table tbody');
+    const newRow = table.rows[0].cloneNode(true);
+
+    // Reset values
+    newRow.querySelector('select').selectedIndex = 0;
+    newRow.querySelector('.stock-display').textContent = '-';
+    newRow.querySelector('.price-display').textContent = '-';
+    newRow.querySelector('input[type="number"]').value = 1;
+
+    table.appendChild(newRow);
+  }
+
+  function removeRow(button) {
+    const rows = document.querySelectorAll('#medicine-table tbody tr');
+    if (rows.length > 1) {
+      button.closest('tr').remove();
+    } else {
+      alert("At least one medicine must be added.");
+    }
+  }
+
+  // Update stock/price when medicine is selected
+  document.addEventListener('change', function(e) {
+    if (e.target.name === 'medicine_id') {
+      const row = e.target.closest('tr');
+      const selectedOption = e.target.options[e.target.selectedIndex];
+
+      row.querySelector('.stock-display').textContent = selectedOption.dataset.stock || '-';
+      row.querySelector('.price-display').textContent = selectedOption.dataset.price || '-';
+      row.querySelector('input[type="number"]').max = selectedOption.dataset.stock || '';
+    }
+  });
+</script>
+{% endblock %}

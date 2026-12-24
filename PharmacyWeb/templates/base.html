@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}PharmaCare{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body>
+
+<header class="top-header">
+    <div class="header-content">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="PharmaCare Logo" class="site-logo">
+        <h1 class="logo">PharmaCare</h1>
+    </div>
+</header>
+<div class="main-wrapper">
+
+    {% if session.get('user_id') %}
+    <aside class="sidebar">
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('dashboard_admin') }}" class="{% if request.endpoint == 'dashboard_admin' %}active{% endif %}"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <a href="{{ url_for('employees_admin') }}" class="{% if request.endpoint == 'employees_admin' %}active{% endif %}"><i class="fas fa-users-cog"></i> Employees</a>
+        <a href="{{ url_for('doctors') }}" class="{% if request.endpoint == 'doctors' %}active{% endif %}"><i class="fas fa-user-md"></i> Doctors</a>
+        <a href="{{ url_for('inventory') }}" class="{% if request.endpoint == 'inventory' %}active{% endif %}"><i class="fas fa-pills"></i> Inventory</a>
+        <a href="{{ url_for('sales') }}" class="{% if request.endpoint == 'sales' %}active{% endif %}"><i class="fas fa-cash-register"></i> Sales</a>
+        <a href="{{ url_for('purchases') }}" class="{% if request.endpoint == 'purchases' %}active{% endif %}"><i class="fas fa-truck-loading"></i> Purchases</a>
+        <a href="{{ url_for('prescriptions') }}" class="{% if request.endpoint == 'prescriptions' %}active{% endif %}"><i class="fas fa-file-medical"></i> Prescriptions</a>
+        <a href="{{ url_for('reports') }}" class="{% if request.endpoint == 'reports' %}active{% endif %}"><i class="fas fa-chart-pie"></i> Reports</a>
+
+        {% elif session.get('role') == 'employee' %}
+        <a href="{{ url_for('dashboard_employee') }}" class="{% if request.endpoint == 'dashboard_employee' %}active{% endif %}"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <a href="{{ url_for('inventory') }}" class="{% if request.endpoint == 'inventory' %}active{% endif %}"><i class="fas fa-pills"></i> Inventory</a>
+        <a href="{{ url_for('sales') }}" class="{% if request.endpoint == 'sales' %}active{% endif %}"><i class="fas fa-cash-register"></i> Sales</a>
+        <a href="{{ url_for('purchases') }}" class="{% if request.endpoint == 'purchases' %}active{% endif %}"><i class="fas fa-truck-loading"></i> Purchases</a>
+        <a href="{{ url_for('view_appointments') }}" class="{% if request.endpoint == 'view_appointments' %}active{% endif %}"><i class="fas fa-calendar-check"></i> Appointments</a>
+        <a href="{{ url_for('prescriptions') }}" class="{% if request.endpoint == 'prescriptions' %}active{% endif %}"><i class="fas fa-file-medical"></i> Prescriptions</a>
+
+        {% elif session.get('role') == 'customer' %}
+        <a href="{{ url_for('dashboard_customer') }}" class="{% if request.endpoint == 'dashboard_customer' %}active{% endif %}"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <a href="{{ url_for('order') }}" class="{% if request.endpoint == 'order' %}active{% endif %}"><i class="fas fa-cart-plus"></i> Order</a>
+        <a href="{{ url_for('customer_doctors') }}" class="{% if request.endpoint == 'customer_doctors' %}active{% endif %}"><i class="fas fa-user-md"></i> Doctors</a>
+        <a href="{{ url_for('prescriptions') }}" class="{% if request.endpoint == 'prescriptions' %}active{% endif %}"><i class="fas fa-file-medical"></i> Prescriptions</a>
+        <a href="{{ url_for('view_appointments') }}" class="{% if request.endpoint == 'view_appointments' %}active{% endif %}"><i class="fas fa-calendar-check"></i> My Appointments</a>
+
+        {% elif session.get('role') == 'doctor' %}
+        <a href="{{ url_for('dashboard_doctor') }}" class="{% if request.endpoint == 'dashboard_doctor' %}active{% endif %}"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="{{ url_for('appointment_doctor') }}" class="{% if request.endpoint == 'appointment_doctor' %}active{% endif %}"><i class="fas fa-calendar-check"></i> Appointments</a>
+        <a href="{{ url_for('prescribe_medicine') }}" class="{% if request.endpoint == 'prescribe_medicine' %}active{% endif %}"><i class="fas fa-pills"></i> Prescribe Medicine</a>
+        <a href="{{ url_for('doctor_availability') }}" class="{% if request.endpoint == 'doctor_availability' %}active{% endif %}"><i class="fas fa-clock"></i> Availability Settings</a>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </aside>
+    {% endif %}
+
+    <main class="content-area">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+        {% if session.get('user_id') and session.get('role') and not request.endpoint.startswith('dashboard_') %}
+        <div style="margin-top: 30px;">
+            <a href="{{ url_for('dashboard_' + session['role']) }}" class="back-button">← View Dashboard</a>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+</body>
+</html>
